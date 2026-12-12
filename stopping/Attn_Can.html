@@ -1,0 +1,32 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}A quick check{% endblock %}
+
+{% block content %}
+<p>Please look at the image below and answer the question.</p>
+<div style="text-align:center; margin: 16px 0;">
+    <img src="{% static 'img/can.png' %}" alt="A can" style="max-width:100%; height:auto;">
+</div>
+
+{{ formfield 'can' }}
+
+<div style="margin-top: 24px;">{{ next_button }}</div>
+
+{% if testing %}
+    <button id="skipBtn" class="btn btn-secondary px-3" type="button" onclick="skipPage()">
+        Skip for testing
+    </button>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if testing %}
+<script>
+    function skipPage() {
+        document.getElementById('id_can').value = 'red';
+        document.getElementById('form').submit();
+    }
+</script>
+{% endif %}
+{% endblock %}

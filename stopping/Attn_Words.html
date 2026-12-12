@@ -1,0 +1,41 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}Some words{% endblock %}
+
+{% block content %}
+<p>
+    Please type the following words into the box below:
+    <br><strong>{{ insertWord }}</strong><span style="visibility: hidden;">, Honolulu</span>
+</p>
+
+<p>
+    <input type="text" id="words" name="words" autocomplete="off"
+           onpaste="return false;" oninput="handleInputChange(this);" style="width: 100%; max-width: 480px;">
+</p>
+{{ formfield_errors 'words' }}
+
+<div style="margin-top: 24px;">{{ next_button }}</div>
+
+{% if testing %}
+    <button id="skipBtn" class="btn btn-secondary px-3" type="button" onclick="skipPage()">
+        Skip for testing
+    </button>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function handleInputChange(input) {
+        liveSend([input.value, event.inputType, event.data]);
+    }
+</script>
+{% if testing %}
+<script>
+    function skipPage() {
+        document.getElementById('words').value = '{{ insertWord }}';
+        document.getElementById('form').submit();
+    }
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}Instructions{% endblock %}
+
+{% block content %}
+<p>
+    In this study you will see <strong>{{ C.NUM_ROUNDS }} short scenarios</strong>, one after another. Each
+    scenario describes a simple random process and a <em>strategy</em> that says when to stop. Your task is to
+    give your best estimate of what happens, on average, when a large group of {{ w.population }} all follow
+    that strategy.
+</p>
+
+<h4>The random process</h4>
+<p>Each scenario starts from a box like this one:</p>
+
+{% include "stopping/partials/tree_box.html" %}
+
+<p>
+    There is a <strong>{{ p_pct }}%</strong> chance of a {{ w.success }} and a <strong>{{ q_pct }}%</strong>
+    chance of a {{ w.failure }} {{ w.each_trial }}. The {{ w.agent }} keeps going according to the strategy,
+    for <strong>at most {{ max_trials }}</strong> {{ w.trials }}.
+</p>
+
+<h4>Your task each round</h4>
+<p>
+    Imagine a large population of {{ w.population }} who all follow the strategy shown. You will be asked to
+    estimate:
+</p>
+<ul>
+    <li>the average <strong>number of {{ w.successes }}</strong> and the average
+        <strong>number of {{ w.failures }}</strong> per {{ w.agent }} (each on a slider from
+        0.0 to {{ slider_max }}), and</li>
+    <li>the average <strong>frequency</strong> (percentage) of {{ w.successes }} or {{ w.failures }} per
+        {{ w.agent }} (on a slider from 0% to 100%).</li>
+</ul>
+<p>
+    Each slider starts <em>empty</em>: click on it to place the marker and set your answer. The number you
+    choose is shown below the slider. You can adjust it as often as you like before continuing.
+</p>
+
+{% if incentivized %}
+<div class="alert alert-info" role="alert">
+    <strong>Bonus.</strong> At the end of the study, we will pick one of your answers from one of the
+    {{ C.NUM_ROUNDS }} rounds at random. You will earn an extra bonus if that answer is close to the correct
+    value — within &plusmn;0.3 for a number of {{ w.trials }}, or within &plusmn;5 percentage points for a
+    frequency. So it is in your interest to answer each question as accurately as you can.
+</div>
+{% endif %}
+
+<p>Remember: please answer using your own intuition, without using any AI tools or outside help.</p>
+
+<div style="margin-top: 24px;">{{ next_button }}</div>
+
+{% if testing %}
+    <button id="skipBtn" class="btn btn-secondary px-3" type="button"
+            onclick="document.getElementById('form').submit();">Skip for testing</button>
+{% endif %}
+{% endblock %}

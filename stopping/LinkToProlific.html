@@ -1,0 +1,19 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}Thank you for your participation!{% endblock title %}
+
+{% block content %}
+<br>
+{% if incentivized %}
+    {% if bonus_earned %}
+        <p>Your randomly selected answer was accurate, so you earned an additional bonus of {{ bonus }}.</p>
+    {% else %}
+        <p>Thank you. Your base fee will be paid; no accuracy bonus was earned this time.</p>
+    {% endif %}
+{% endif %}
+
+<p>To submit your answers and receive payment, click the Prolific completion link below:</p>
+<a href="{{ completion_url }}">{{ completion_url }}</a>
+<br><br>
+{% endblock %}

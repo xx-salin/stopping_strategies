@@ -1,0 +1,19 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}Almost done{% endblock %}
+
+{% block content %}
+<p>Thank you &mdash; you have completed all parts of the study.</p>
+
+{% if incentivized %}
+<p>
+    We will now select one of your answers from one of the rounds at random to determine your accuracy bonus.
+    Click below to continue to your completion link.
+</p>
+{% else %}
+<p>Click below to continue to your completion link.</p>
+{% endif %}
+
+<div style="margin-top: 24px;">{{ next_button }}</div>
+{% endblock %}

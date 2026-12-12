@@ -1,0 +1,88 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}Choosing a strategy{% endblock %}
+
+{% block content %}
+<p>
+    You have now evaluated both strategies. Here is the situation once more, this time
+    <strong>without</strong> a strategy fixed in advance:
+</p>
+
+{% include "stopping/partials/tree_box.html" %}
+
+<p>The two strategies you evaluated were:</p>
+<ul>
+    <li><strong>Strategy 1:</strong> {{ strategy1_label }}.</li>
+    <li><strong>Strategy 2:</strong> {{ strategy2_label }}.</li>
+</ul>
+
+<div id="pref-alert" class="alert alert-danger" role="alert" style="display:none;"></div>
+
+<div class="belief-q">
+    <div class="prompt">
+        Assuming you can choose between the two strategies you were just asked to evaluate, which would you
+        choose?
+    </div>
+    <label class="d-block" style="margin-top:8px;">
+        <input type="radio" name="pref_strategy" value="1"> Strategy 1 &mdash; {{ strategy1_label }}
+    </label>
+    <label class="d-block">
+        <input type="radio" name="pref_strategy" value="2"> Strategy 2 &mdash; {{ strategy2_label }}
+    </label>
+
+    <div style="margin-top:14px;">
+        <label for="pref_strategy_why"><strong>Why?</strong></label>
+        <textarea id="pref_strategy_why" name="pref_strategy_why" class="keylog form-control"
+                  data-min="{{ why_min }}" rows="3" autocomplete="off"></textarea>
+        <div class="charcount" data-for="pref_strategy_why">0 / {{ why_min }} characters</div>
+    </div>
+</div>
+
+<div class="belief-q">
+    <div class="prompt">
+        Comparing that strategy to the option of not playing at all, which would you choose?
+    </div>
+    <label class="d-block" style="margin-top:8px;">
+        <input type="radio" name="pref_play" value="1"> Play
+    </label>
+    <label class="d-block">
+        <input type="radio" name="pref_play" value="2"> Do not play
+    </label>
+
+    <div style="margin-top:14px;">
+        <label for="pref_play_why"><strong>Why?</strong></label>
+        <textarea id="pref_play_why" name="pref_play_why" class="keylog form-control"
+                  data-min="{{ why_min }}" rows="3" autocomplete="off"></textarea>
+        <div class="charcount" data-for="pref_play_why">0 / {{ why_min }} characters</div>
+    </div>
+</div>
+
+<input type="hidden" name="pref_focus_events" id="focus_events" value="">
+
+<div style="margin-top: 10px;">{{ next_button }}</div>
+
+{% if testing %}
+    <button id="skipBtn" class="btn btn-secondary px-3" type="button" onclick="skipPage()">
+        Skip for testing
+    </button>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/keylog.js' %}"></script>
+<script src="{% static 'js/focus_tracker.js' %}"></script>
+{% if testing %}
+<script>
+    function skipPage() {
+        document.querySelector('input[name=pref_strategy][value="1"]').checked = true;
+        document.querySelector('input[name=pref_play][value="1"]').checked = true;
+        document.getElementById('pref_strategy_why').value =
+            'This is a placeholder answer that is at least fifty characters long for testing.';
+        document.getElementById('pref_play_why').value =
+            'This is a placeholder answer that is at least fifty characters long for testing.';
+        document.getElementById('form').submit();
+    }
+</script>
+{% endif %}
+{% endblock %}

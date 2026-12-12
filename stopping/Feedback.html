@@ -1,0 +1,12 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}Feedback (optional){% endblock %}
+
+{% block content %}
+<p>If you have any feedback on this survey, we would be glad to hear it. This is optional.</p>
+
+<div style="margin-top: 16px;">{{ formfield 'OpenFeedback' }}</div>
+
+<div style="margin-top: 24px;">{{ next_button }}</div>
+{% endblock %}

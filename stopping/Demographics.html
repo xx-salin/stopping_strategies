@@ -1,0 +1,35 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}A few questions about you{% endblock %}
+
+{% block content %}
+<div style="font-size: 16px;"><strong>Finally, please answer a few questions about yourself.</strong></div>
+
+<div style="margin-top: 20px;">{{ formfield 'Demographics_Sex' }}</div>
+<div style="margin-top: 20px;">{{ formfield 'Demographics_Age' }}</div>
+<div style="margin-top: 20px;">{{ formfield 'stats_skill' }}</div>
+
+<div style="margin-top: 24px;">{{ next_button }}</div>
+
+{% if testing %}
+    <button id="skipBtn" class="btn btn-secondary px-3" type="button" onclick="skipPage()">
+        Skip for testing
+    </button>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if testing %}
+<script>
+    function skipPage() {
+        document.getElementById('id_Demographics_Age').value = '30';
+        var sex = document.querySelector('input[name=Demographics_Sex][value="1"]');
+        if (sex) sex.checked = true;
+        var skill = document.querySelector('input[name=stats_skill][value="4"]');
+        if (skill) skill.checked = true;
+        document.getElementById('form').submit();
+    }
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}
+    Scenario <span class="round-progress">Round {{ progress }}</span>
+{% endblock %}
+
+{% block content %}
+{% include "stopping/partials/tree_box.html" %}
+
+<p style="margin-top: 6px;">
+    Please consider a large population (a group of {{ w.population }}) in which <strong>all
+    {{ w.population }} follow this strategy</strong>. Give your best estimate for each question below.
+</p>
+
+<div id="slider-alert" class="alert alert-danger" role="alert" style="display:none;">
+    Please click every slider to give an answer before continuing.
+</div>
+
+{% for q in questions %}
+<div class="belief-q" id="q-{{ q.key }}">
+    <div class="prompt">{{ q.prompt }}</div>
+    <div class="note">{{ q.note }}</div>
+
+    <div class="slider-wrap" data-slider data-field="{{ q.key }}"
+         data-decimals="{{ q.decimals }}" data-suffix="{{ q.suffix }}">
+        <div class="slider-row">
+            <!-- starts at the minimum so the track shows no fill (no default position) until clicked -->
+            <input type="range" class="no-handle" min="{{ q.min }}" max="{{ q.max }}"
+                   step="{{ q.step }}" value="{{ q.min }}"
+                   aria-label="Answer slider for this question">
+            <span class="slider-value unset">&mdash;</span>
+        </div>
+        <div class="slider-ends"><span>{{ q.left_label }}</span><span>{{ q.right_label }}</span></div>
+        <input type="hidden" name="{{ q.key }}" value="">
+    </div>
+
+    <div class="example">{{ q.example }}</div>
+</div>
+{% endfor %}
+
+<!-- tab / focus tracking (read by focus_tracker.js) -->
+<input type="hidden" name="round_focus_events" id="focus_events" value="">
+<input type="hidden" name="round_blur_count" id="focus_count" value="0">
+<input type="hidden" name="round_time_ms" id="page_time_ms" value="">
+
+<div style="margin-top: 10px;">{{ next_button }}</div>
+
+{% if testing %}
+    <button id="skipBtn" class="btn btn-secondary px-3" type="button" onclick="skipPage()">
+        Skip for testing
+    </button>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/slider.js' %}"></script>
+<script src="{% static 'js/focus_tracker.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var form = document.getElementById('form');
+        if (!form) return;
+        form.addEventListener('submit', function (e) {
+            if (window.Sliders && window.Sliders.untouched().length > 0) {
+                e.preventDefault();
+                document.getElementById('slider-alert').style.display = 'block';
+                window.Sliders.flagUntouched();
+            }
+        });
+    });
+</script>
+{% if testing %}
+<script>
+    function skipPage() {
+        // set every slider to its midpoint so the page can be skipped during testing
+        document.querySelectorAll('[data-slider]').forEach(function (wrap) {
+            var range = wrap.querySelector('input[type=range]');
+            var hidden = wrap.querySelector('input[type=hidden]');
+            range.classList.remove('no-handle');
+            hidden.value = range.value;
+            var ro = wrap.querySelector('.slider-value');
+            ro.textContent = range.value + (wrap.dataset.suffix || '');
+            ro.classList.remove('unset');
+        });
+        document.getElementById('form').submit();
+    }
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}A quick check{% endblock %}
+
+{% block content %}
+<p>Please look at the image below and answer the question.</p>
+<div style="text-align:center; margin: 16px 0;">
+    <img src="{% static 'img/lines.png' %}" alt="Two lines" style="max-width:100%; height:auto;">
+</div>
+
+{{ formfield 'lines' }}
+
+<div style="margin-top: 24px;">{{ next_button }}</div>
+
+{% if testing %}
+    <button id="skipBtn" class="btn btn-secondary px-3" type="button" onclick="skipPage()">
+        Skip for testing
+    </button>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if testing %}
+<script>
+    function skipPage() {
+        var el = document.querySelector('input[name=lines][value="1"]');
+        if (el) el.checked = true;
+        document.getElementById('form').submit();
+    }
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}A few numeracy questions{% endblock %}
+
+{% block content %}
+<p>
+    Please answer the following three questions as accurately as you can. Give whole numbers only, and please
+    do not use any calculator, AI tool, or outside help.
+</p>
+
+<div style="margin-top: 20px;">{{ formfield 'num_choir' }}</div>
+<div style="margin-top: 20px;">{{ formfield 'num_dice5' }}</div>
+<div style="margin-top: 20px;">{{ formfield 'num_loaded' }}</div>
+
+<div style="margin-top: 24px;">{{ next_button }}</div>
+
+{% if testing %}
+    <button id="skipBtn" class="btn btn-secondary px-3" type="button" onclick="skipPage()">
+        Skip for testing
+    </button>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if testing %}
+<script>
+    function skipPage() {
+        document.getElementById('id_num_choir').value = '25';
+        document.getElementById('id_num_dice5').value = '30';
+        document.getElementById('id_num_loaded').value = '20';
+        document.getElementById('form').submit();
+    }
+</script>
+{% endif %}
+{% endblock %}

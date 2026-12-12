@@ -1,0 +1,76 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<div class="survey-container">
+    <h1>Welcome!</h1>
+    <p>Thank you for participating in our study.</p>
+
+    <p>
+        This is a study about how people think about the outcomes of simple random processes (such as having
+        children, or placing small bets). You will be shown a few short scenarios and asked to give your best
+        estimates about the likely outcomes. There are no trick questions — we are interested in your honest,
+        intuitive judgements.
+    </p>
+
+    <p>
+        You will earn the fee announced on Prolific, conditional on passing attention checks. It is therefore
+        important that you read the explanations carefully and focus exclusively on the study until you are
+        finished.
+    </p>
+
+    <div class="alert alert-warning" role="alert" style="margin: 20px 0;">
+        <strong>Please do not use AI tools (such as ChatGPT or other chatbots) at any point during this
+        study.</strong> We are interested in your own intuition. We have several ways of detecting AI or
+        automated assistance, and <strong>any submission where we find evidence of AI use will be rejected</strong>
+        and not paid.
+    </div>
+
+    <div style="margin: 18px 0;">
+        {{ formfield 'prolific_id' }}
+    </div>
+
+    <p>
+        All data will be kept confidential by the researchers. Personal information will not be stored with the
+        data. Your participation is voluntary, and you have the right to discontinue participation at any time
+        without obligation to disclose any reasons. Research data collected up to the time of discontinuation
+        may still be used. By clicking &ldquo;I agree&rdquo; below you indicate that you are at least 18 years
+        old, have read and understood this page and the linked forms
+        (<a href="{% static 'Consent_General.pdf' %}" target="_blank">consent form</a> and
+        <a href="{% static 'InformationSheetAndPrivacyNotice_General.pdf' %}" target="_blank">privacy
+        notice</a>), and agree to participate in this research study. Please refer to Prolific for the study's
+        fee and estimated completion time.
+    </p>
+
+    <button id="next_button" class="otree-btn-next btn btn-primary">I agree</button>
+    <br><br>
+    <button id="leave_button" class="btn btn-danger" type="button"
+            onclick="document.getElementById('isLeaving').value='true'; document.getElementById('form').submit();">
+        Leave
+    </button>
+
+    <input type="hidden" name="browser_first" value="" id="browser_first">
+    <input type="hidden" name="isLeaving" value="false" id="isLeaving">
+</div>
+
+{% if testing %}
+    <br>
+    <button id="skipBtn" class="btn btn-secondary px-3" type="button" onclick="skipPage()">
+        Skip for testing
+    </button>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/device_detection.js' %}"></script>
+{% if testing %}
+<script>
+    function skipPage() {
+        document.getElementById('id_prolific_id').value = 'TESTINGPROLIFICID0000001';
+        document.getElementById('form').submit();
+    }
+</script>
+{% endif %}
+{% endblock %}

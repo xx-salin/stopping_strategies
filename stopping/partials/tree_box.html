@@ -1,0 +1,31 @@
+<!-- One-period binomial branch box. Expects a `box` dict in context (see box_context in __init__.py). -->
+<div class="tree-box">
+    <div class="tree-svg">
+        <svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img"
+             aria-label="One-period binomial branch">
+            <!-- branches -->
+            <line x1="60" y1="105" x2="250" y2="45"  class="branch"/>
+            <line x1="60" y1="105" x2="250" y2="165" class="branch"/>
+            <!-- start node -->
+            <circle cx="60" cy="105" r="7" class="node"/>
+            <!-- end nodes -->
+            <circle cx="250" cy="45"  r="7" class="node"/>
+            <circle cx="250" cy="165" r="7" class="node"/>
+            <!-- probabilities over the branches -->
+            <text x="150" y="60"  class="prob prob-up">{{ box.p_pct }}%</text>
+            <text x="150" y="150" class="prob prob-down">{{ box.q_pct }}%</text>
+            <!-- outcome labels -->
+            <text x="268" y="50"  class="outcome outcome-up">{{ box.success_cap }}</text>
+            <text x="268" y="170" class="outcome outcome-down">{{ box.failure_cap }}</text>
+        </svg>
+    </div>
+    <p class="tree-verbal">{{ box.verbal }}</p>
+
+    <div class="scenario">
+        <p class="scenario-start">{{ box.start_sentence }}</p>
+        {% if box.show_strategy %}
+            <p class="scenario-strategy">{{ box.strategy_sentence }}</p>
+        {% endif %}
+        <p class="scenario-max">{{ box.max_sentence }}</p>
+    </div>
+</div>
