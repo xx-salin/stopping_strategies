@@ -1,6 +1,6 @@
 # oTree-may-not-overwrite-this-file
 # REQUIRES PYTHON 3.12. oTree 5.11.4 (its uvicorn/uvloop) fails on Python 3.13+
-#   conda activate py312
+#   conda activate {your python 3.12 env}
 #   pip install -r requirements.txt
 
 otree==5.11.4

@@ -1,9 +1,7 @@
 # Stopping strategies — belief formation (oTree)
 
-An oTree 5 experiment on how people form beliefs about the **final outcome distribution** of a
-path-dependent *stopping strategy*, starting from different reference points. Built to recycle the
-frameworks of the `CS1_f_otree` inheritance study (welcome/consent, reCAPTCHA bot screening, optical-illusion
-and complicated-word AI checks, keystroke logging, Prolific completion).
+An oTree experiment on how people form beliefs about the **final outcome distribution** of a
+path-dependent *stopping strategy*, starting from different reference points.
 
 Everything is in the single app `stopping/` (oTree "no-models.py" format: models + pages in
 `stopping/__init__.py`).
@@ -103,7 +101,7 @@ A participant sees the long intro block once, then the 6 belief rounds, then the
 ┌─ Round 1 (first pass through the app) ─────────────────────────────┐
 │  Welcome            consent, Prolific ID, AI-use warning           │
 │    └─(if "Leave")→  LeavePage   dead end: withheld consent         │
-│  BotScreening       reCAPTCHA                                       │
+│  BotScreening       reCAPTCHA                                      │
 │  Attn_Lines         optical-illusion check                         │
 │  Attn_Cafewall      optical-illusion check                         │
 │  Attn_Can           colour check (needs vision)                    │
@@ -240,32 +238,6 @@ Example value: `('pref_play_why', 14, 8.0, 2141.0, 0), ('pref_strategy_why', …
 
 Developed/run in the conda env `py312` (Python 3.12) with oTree 5.11.4 (see `requirements.txt`):
 
-```bash
-conda activate py312
-pip install -r requirements.txt
-```
-
-```bash
-otree devserver
-```
-
-Then open http://localhost:8000/ (admin) or the demo session. A full bot run of every page across all 40
-cells:
-
-```bash
-otree test stopping_strategies
-```
-
-**Python 3.12 is required** — oTree 5.11.4's uvicorn/uvloop fail on Python 3.13+ (`There is no current
-event loop`). `settings.py` guards against this with a clear error, and `runtime.txt` pins `python-3.12.13`
-for the `Procfile`-based (Heroku-style) deploy. Run locally from the `py312` env, not conda `base`.
-
-> **Note on this machine's sqlite setup.** With the default (non-in-memory) sqlite path, oTree's startup
-> version check can abort with *"oTree has been updated. Please delete your database"* even right after
-> `otree resetdb`, because the DB file's `PRAGMA user_version` stays 0. If you hit that, run with
-> `OTREE_CORE_DEV=1` set (bypasses the version gate; the schema `resetdb` built is current). This does not
-> affect a normal production deployment.
-
 ### Configuration (`settings.py` → `SESSION_CONFIGS`)
 - `testing: True` shows the **"Skip for testing"** buttons — **set to `False` for the real study.**
 - `prolific_completion_code` — currently the placeholder `'XXXXXXXX'`.
@@ -278,13 +250,3 @@ Constants to tweak live in `class C` in `stopping/__init__.py` (probabilities, `
 `SLIDER_MAX_COUNT`, tolerances, numeracy answers, complicated words).
 
 ---
-
-## Decisions worth confirming
-- **Count slider cap = 10.0** (exactly as specified). With a starting endowment the theoretical *maximum*
-  total is 11, but no cell's *expected* value exceeds ~6.9, so the cap never binds for correct answers. Raise
-  `C.SLIDER_MAX_COUNT` if you want participants to be able to enter > 10.
-- **Berlin numeracy** uses three classic BNT items (choir / five-sided die / loaded die). Swap in
-  `stopping/__init__.py` + `Numeracy.html` if you want different ones.
-- **Screening placement:** reCAPTCHA + attention/AI checks are up front (round 1) to screen before the task;
-  move them in `page_sequence` if you prefer the end (as CS1 had them).
-- **Frequency definition** is average-of-ratios (per the notes' example), not ratio-of-expectations.
