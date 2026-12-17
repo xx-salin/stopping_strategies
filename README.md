@@ -146,6 +146,54 @@ count or **±5 percentage points** of a frequency. Stored in `inc_round`, `inc_q
 
 ---
 
+## AI detection
+
+Several mechanisms flag AI / automated or low-effort responding. All variables below are on `Player` in
+`stopping/__init__.py` unless noted.
+
+### Keystroke logger (the free-text "Why" answers)
+Streams a compact event per edit of each `textarea.keylog` via `liveSend`, and stores, per field, the
+keystroke count, the **minimum inter-keystroke gap** (a near-zero gap suggests pasting/automation) and the
+total typing time. Paste is not blocked — it is detected and counted.
+
+| Name | File · location | Role |
+|---|---|---|
+| `keylog_timing_tuples` | `stopping/__init__.py:365` | serialized `(field, count, min_gap_ms, total_ms, pastes)` per field |
+| `pref_paste_count` | `stopping/__init__.py:366` | total paste events across the boxes |
+| `pref_strategy_why` / `pref_play_why` | `stopping/__init__.py` (Player) | the logged answer texts (min 50 chars) |
+| `_append_keylog_event` | `stopping/__init__.py:235` | records each event (gap measured only once `count > 0`, line 260) |
+| `_serialize_keylog` | `stopping/__init__.py:216` | builds the tuple string |
+| `_get_keylog_state` | `stopping/__init__.py:211` | reads per-field state from `participant.vars` |
+| `KEYLOG_TIMING_STATE_KEY = 'keylog_timing'` | `stopping/__init__.py:90` | key in `participant.vars` (also in `PARTICIPANT_FIELDS`, `settings.py`) |
+| `StrategyPreference.live_method` | `stopping/__init__.py:843` | receives the `liveSend` events |
+| client | `_static/js/keylog.js` | streams `{field, t, type}`, enforces the live char counter |
+| template | `stopping/StrategyPreference.html` | `textarea.keylog` (lines 36, 55), `.charcount` (lines 38, 57) |
+
+### Tab / window focus tracker ("record when they leave the tab")
+Records when the participant leaves the page (switches tab, minimises, another window) and returns — a proxy
+for looking something up elsewhere. The JS fills hidden inputs that submit as ordinary form fields.
+
+| Name | File · location | Role |
+|---|---|---|
+| `round_focus_events` | `stopping/__init__.py:341` | JSON event list, per round |
+| `round_blur_count` | `stopping/__init__.py:342` | count of leave events, per round |
+| `round_time_ms` | `stopping/__init__.py:343` | time on page, per round |
+| `pref_focus_events` | `stopping/__init__.py:364` | event list on the StrategyPreference page |
+| form fields | `stopping/__init__.py:754` (Round), `:822` (StrategyPreference) | fields submitted with the form |
+| client | `_static/js/focus_tracker.js` | listens to `visibilitychange` / `blur` / `focus` |
+| template (Round) | `stopping/Round.html:43–45` | hidden ids `focus_events` / `focus_count` / `page_time_ms`; include line 58 |
+| template (Strategy) | `stopping/StrategyPreference.html:61` | hidden id `focus_events`; include line 74 |
+
+### Other AI / attention checks
+| Name | File · location | Role |
+|---|---|---|
+| reCAPTCHA (`recaptcha_verified`, `_verify_recaptcha_token`) | `stopping/__init__.py` · `stopping/BotScreening.html` | bot screening |
+| `attn_lines_ok` / `attn_cafewall_ok` / `attn_can_ok` / `checks_passed` | `stopping/__init__.py` | optical-illusion + colour checks (AI typically fails these) |
+| `words`, `words_log` | `stopping/__init__.py` · `stopping/Attn_Words.html` | type-the-complicated-words check (keystroke-streamed) |
+| `browser_first` | `stopping/__init__.py:291` · `_static/js/device_detection.js` | device/browser fingerprint captured on the Welcome page |
+
+---
+
 ## Recycled from `CS1_f_otree`
 - `_templates/global/Base.html`, `Page.html` (plus experiment-wide CSS added to `Base.html`).
 - `_static/js/device_detection.js` (fixed to not require jQuery), illusion images, consent/privacy PDFs.
