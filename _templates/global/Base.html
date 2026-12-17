@@ -36,8 +36,9 @@
     .tree-svg svg { max-width: 440px; width: 100%; height: auto; }
     .tree-box .branch { stroke: #495057; stroke-width: 2.5; }
     .tree-box .node   { fill: #495057; }
-    .tree-box .prob   { fill: #0b5ed7; font-size: 17px; font-weight: 700; }
-    .tree-box .prob-up   { dominant-baseline: ideographic; }
+    /* centered over/under the branch, with a background-coloured halo so the digits never touch a line */
+    .tree-box .prob   { fill: #0b5ed7; font-size: 17px; font-weight: 700; text-anchor: middle;
+        paint-order: stroke; stroke: #f8f9fa; stroke-width: 5px; stroke-linejoin: round; }
     .tree-box .outcome { fill: #212529; font-size: 17px; font-weight: 600; }
     .tree-verbal { margin: 10px 0 0; font-style: italic; color: #343a40; }
     .scenario { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #ced4da; }

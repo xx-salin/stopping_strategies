@@ -11,9 +11,9 @@
             <!-- end nodes -->
             <circle cx="250" cy="45"  r="7" class="node"/>
             <circle cx="250" cy="165" r="7" class="node"/>
-            <!-- probabilities over the branches -->
-            <text x="150" y="60"  class="prob prob-up">{{ box.p_pct }}%</text>
-            <text x="150" y="150" class="prob prob-down">{{ box.q_pct }}%</text>
+            <!-- probabilities, set clear of the branch lines -->
+            <text x="150" y="56"  class="prob prob-up">{{ box.p_pct }}%</text>
+            <text x="150" y="166" class="prob prob-down">{{ box.q_pct }}%</text>
             <!-- outcome labels -->
             <text x="268" y="50"  class="outcome outcome-up">{{ box.success_cap }}</text>
             <text x="268" y="170" class="outcome outcome-down">{{ box.failure_cap }}</text>
