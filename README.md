@@ -214,7 +214,7 @@ Example value: `('pref_play_why', 14, 8.0, 2141.0, 0), ('pref_strategy_why', …
 | Export variable | What it collects |
 |---|---|
 | `round_focus_events` | per round: timestamped list of `hidden`/`visible`/`blur`/`focus` events (when they left/returned) |
-| `round_blur_count` | per round: how many times they left the page (tab switch / minimise) |
+| `round_blur_count` | per round: hidden/blur events, counts approximately number of times participant left page (switched tabs) |
 | `round_time_ms` | per round: total time spent on that round's page |
 | `pref_focus_events` | StrategyPreference page: same event list, for the final strategy page |
 
