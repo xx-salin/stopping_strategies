@@ -127,6 +127,10 @@ cells:
 otree test stopping_strategies
 ```
 
+**Python 3.12 is required** — oTree 5.11.4's uvicorn/uvloop fail on Python 3.13+ (`There is no current
+event loop`). `settings.py` guards against this with a clear error, and `runtime.txt` pins `python-3.12.13`
+for the `Procfile`-based (Heroku-style) deploy. Run locally from the `py312` env, not conda `base`.
+
 > **Note on this machine's sqlite setup.** With the default (non-in-memory) sqlite path, oTree's startup
 > version check can abort with *"oTree has been updated. Please delete your database"* even right after
 > `otree resetdb`, because the DB file's `PRAGMA user_version` stays 0. If you hit that, run with
