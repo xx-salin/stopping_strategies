@@ -30,6 +30,37 @@ Also randomized **per participant, fixed across rounds** (not part of the 40 cel
 | Order of 1.1 / 1.2 within the count block | `successes_first` · `failures_first` | `counts_order` |
 | Which frequency is asked (2a vs 2b) | `success` · `failure` | `freq_asked` |
 
+#### Participant number → between-subject cell
+`creating_session` assigns `cells[(P − 1) mod 40]`, where `P` is the participant's number
+(`id_in_subsession`). **Only the four between-subject dimensions are fixed by participant number** — the
+round order and the per-participant question order (above) are drawn randomly for each participant.
+Framing varies fastest (every adjacent pair), then probability, then incentivization, then nudge.
+
+| P# | Framing | p/q (success:failure) | Incentivized | Nudge | | P# | Framing | p/q (success:failure) | Incentivized | Nudge |
+|---:|---------|:---------------------:|:------------:|:-----:|---|---:|---------|:---------------------:|:------------:|:-----:|
+|  1 | family  | 50 / 50 | yes | yes | | 21 | family  | 50 / 50 | yes | no  |
+|  2 | betting | 50 / 50 | yes | yes | | 22 | betting | 50 / 50 | yes | no  |
+|  3 | family  | 70 / 30 | yes | yes | | 23 | family  | 70 / 30 | yes | no  |
+|  4 | betting | 70 / 30 | yes | yes | | 24 | betting | 70 / 30 | yes | no  |
+|  5 | family  | 30 / 70 | yes | yes | | 25 | family  | 30 / 70 | yes | no  |
+|  6 | betting | 30 / 70 | yes | yes | | 26 | betting | 30 / 70 | yes | no  |
+|  7 | family  | 90 / 10 | yes | yes | | 27 | family  | 90 / 10 | yes | no  |
+|  8 | betting | 90 / 10 | yes | yes | | 28 | betting | 90 / 10 | yes | no  |
+|  9 | family  | 10 / 90 | yes | yes | | 29 | family  | 10 / 90 | yes | no  |
+| 10 | betting | 10 / 90 | yes | yes | | 30 | betting | 10 / 90 | yes | no  |
+| 11 | family  | 50 / 50 | no  | yes | | 31 | family  | 50 / 50 | no  | no  |
+| 12 | betting | 50 / 50 | no  | yes | | 32 | betting | 50 / 50 | no  | no  |
+| 13 | family  | 70 / 30 | no  | yes | | 33 | family  | 70 / 30 | no  | no  |
+| 14 | betting | 70 / 30 | no  | yes | | 34 | betting | 70 / 30 | no  | no  |
+| 15 | family  | 30 / 70 | no  | yes | | 35 | family  | 30 / 70 | no  | no  |
+| 16 | betting | 30 / 70 | no  | yes | | 36 | betting | 30 / 70 | no  | no  |
+| 17 | family  | 90 / 10 | no  | yes | | 37 | family  | 90 / 10 | no  | no  |
+| 18 | betting | 90 / 10 | no  | yes | | 38 | betting | 90 / 10 | no  | no  |
+| 19 | family  | 10 / 90 | no  | yes | | 39 | family  | 10 / 90 | no  | no  |
+| 20 | betting | 10 / 90 | no  | yes | | 40 | betting | 10 / 90 | no  | no  |
+
+Participants 41+ repeat the cycle (P41 = P1, …). Keep the participant count a multiple of **40** for balance.
+
 ### Within-subject: 6 rounds = 3 starting points × 2 strategies
 `NUM_ROUNDS = 6`. Round order is randomized per participant: **starting-point blocks first, then the two
 strategies within each block** (see `_random_round_plan`).
@@ -65,12 +96,34 @@ below.
 4. **Feedback** (optional) → **Results** (draws the incentive) → **LinkToProlific**.
 
 ### Page flow (`page_sequence`)
+A participant sees the long intro block once, then the 6 belief rounds, then the wrap-up block once —
+**17 pages** total (18 if they take the Leave dead-end).
+
 ```
-round 1 only : Welcome → LeavePage → BotScreening → Attn_Lines → Attn_Cafewall
-               → Attn_Can → Attn_Words → Instructions
-every round  : Round
-round 6 only : StrategyPreference → Numeracy → Demographics → Feedback → Results → LinkToProlific
+┌─ Round 1 (first pass through the app) ─────────────────────────────┐
+│  Welcome            consent, Prolific ID, AI-use warning           │
+│    └─(if "Leave")→  LeavePage   dead end: withheld consent         │
+│  BotScreening       reCAPTCHA                                       │
+│  Attn_Lines         optical-illusion check                         │
+│  Attn_Cafewall      optical-illusion check                         │
+│  Attn_Can           colour check (needs vision)                    │
+│  Attn_Words         type complicated words (keystroke-logged)      │
+│  Instructions       explains task, box, sliders, (bonus if any)    │
+│  Round  ◄── round 1 belief elicitation                             │
+├─ Rounds 2–5 ───────────────────────────────────────────────────────┤
+│  Round              just this page (rounds 2, 3, 4, 5)             │
+├─ Round 6 ──────────────────────────────────────────────────────────┤
+│  Round  ◄── round 6 belief elicitation                             │
+│  StrategyPreference strategy choice + play/not + two "Why?" boxes  │
+│  Numeracy           3 Berlin-numeracy items                        │
+│  Demographics       gender, age, self-rated stats skill            │
+│  Feedback           optional open feedback                         │
+│  Results            draws the incentive (if incentivized)          │
+│  LinkToProlific     completion link (+ bonus outcome)              │
+└────────────────────────────────────────────────────────────────────┘
 ```
+Pages gate on `round_number` via `is_displayed`: the intro block shows only in round 1, the wrap-up block
+only in round 6; `Round` shows every round.
 
 ---
 
