@@ -257,7 +257,9 @@ def _append_keylog_event(player, data):
 
     prev_t = _safe_float(fs.get('prev_t'))
     min_gap = _safe_float(fs.get('min_gap'))
-    if prev_t is not None:
+    # Only measure a gap once there is a genuine previous keystroke (count > 0). On a field's very first
+    # event prev_t is seeded to this event's own time, so measuring here would pin min_gap to 0 forever.
+    if prev_t is not None and count > 0:
         gap = event_t - prev_t
         if gap >= 0:
             min_gap = gap if min_gap is None else min(min_gap, gap)
