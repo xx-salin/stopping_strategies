@@ -192,6 +192,34 @@ for looking something up elsewhere. The JS fills hidden inputs that submit as or
 | `words`, `words_log` | `stopping/__init__.py` · `stopping/Attn_Words.html` | type-the-complicated-words check (keystroke-streamed) |
 | `browser_first` | `stopping/__init__.py:291` · `_static/js/device_detection.js` | device/browser fingerprint captured on the Welcome page |
 
+### What lands in the exported data
+Columns in the oTree wide export are prefixed `stopping.<round>.player.`. The keystroke-logger columns carry
+their value in **round 6** (the StrategyPreference page); the focus columns are filled **every round**.
+
+**Keystroke logger (Round 6 only)**
+
+| Export variable | What it collects |
+|---|---|
+| `keylog_timing_tuples` | one tuple per Why box: `(field, count, min_gap_ms, total_ms, pastes)` — sub-values below |
+| &nbsp;&nbsp;↳ `count` | number of keystroke events logged for that box |
+| &nbsp;&nbsp;↳ `min_gap_ms` | smallest gap between two keystrokes (near-0 ⇒ likely paste/automation) |
+| &nbsp;&nbsp;↳ `total_ms` | total typing time in that box (first to last keystroke) |
+| &nbsp;&nbsp;↳ `pastes` | number of paste events into that box |
+| `pref_paste_count` | total paste events across both Why boxes |
+| `pref_strategy_why` | the strategy-choice free-text answer (the logged text itself) |
+| `pref_play_why` | the play / don't-play free-text answer (the logged text itself) |
+
+Example value: `('pref_play_why', 14, 8.0, 2141.0, 0), ('pref_strategy_why', …)`.
+
+**Tab / window switching (all rounds)**
+
+| Export variable | What it collects |
+|---|---|
+| `round_focus_events` | per round: timestamped list of `hidden`/`visible`/`blur`/`focus` events (when they left/returned) |
+| `round_blur_count` | per round: how many times they left the page (tab switch / minimise) |
+| `round_time_ms` | per round: total time spent on that round's page |
+| `pref_focus_events` | StrategyPreference page: same event list, for the final strategy page |
+
 ---
 
 ## Recycled from `CS1_f_otree`
