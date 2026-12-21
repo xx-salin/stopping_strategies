@@ -6,20 +6,20 @@
 {% block content %}
 <p>
     In this study you will see <strong>{{ C.NUM_ROUNDS }} short scenarios</strong>, one after another. Each
-    scenario describes a simple random process and a <em>strategy</em> that says when to stop. Your task is to
+    scenario describes a <em>strategy</em> that {{ w.describe_tail }}. Your task is to
     give your best estimate of what happens, on average, when a large group of {{ w.population }} all follow
     that strategy.
 </p>
 
-<h4>The random process</h4>
+<h4>The scenario</h4>
 <p>Each scenario starts from a box like this one:</p>
 
 {% include "stopping/partials/tree_box.html" %}
 
 <p>
     There is a <strong>{{ p_pct }}%</strong> chance of a {{ w.success }} and a <strong>{{ q_pct }}%</strong>
-    chance of a {{ w.failure }} {{ w.each_trial }}. The {{ w.agent }} keeps going according to the strategy,
-    for <strong>at most {{ max_trials }}</strong> {{ w.trials }}.
+    chance of a {{ w.failure }} {{ w.each_trial }}. Starting now, the {{ w.agent }} keeps going according to
+    the strategy, for <strong>at most {{ max_trials }} more</strong> {{ w.trials }}.
 </p>
 
 <h4>Your task each round</h4>

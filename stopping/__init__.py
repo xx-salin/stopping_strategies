@@ -103,14 +103,15 @@ def frame_words(frame: str) -> dict:
             trial='child', trials='children',
             each_trial='each time the couple has a child',
             they_success='they have a girl', they_failure='they have a boy',
-            stop_success_you='stop as soon as you have a girl',
-            stop_failure_you='stop as soon as you have a boy',
-            stop_success_label='Stop once you have a girl',
-            stop_failure_label='Stop once you have a boy',
-            start_none='You have no children yet.',
-            start_success='You already have one girl.',
-            start_failure='You already have one boy.',
-            have_verb='have',
+            stop_action='stop having children',
+            stop_cond_success='they have a girl', stop_cond_failure='they have a boy',
+            stop_success_label='Stop once they have a girl',
+            stop_failure_label='Stop once they have a boy',
+            start_none='The couple has no children yet.',
+            start_success='The couple already has one girl.',
+            start_failure='The couple already has one boy.',
+            describe_tail='determines when a couple stops having more children',
+            max_verb='have',
         )
     else:  # betting
         w = dict(
@@ -120,14 +121,15 @@ def frame_words(frame: str) -> dict:
             trial='bet', trials='bets',
             each_trial='each time the player places a bet',
             they_success='they win the bet', they_failure='they lose the bet',
-            stop_success_you='stop as soon as you win a bet',
-            stop_failure_you='stop as soon as you lose a bet',
-            stop_success_label='Stop once you win a bet',
-            stop_failure_label='Stop once you lose a bet',
-            start_none='You have not placed any bets yet.',
-            start_success='You have already won one bet.',
-            start_failure='You have already lost one bet.',
-            have_verb='have',
+            stop_action='stop placing bets',
+            stop_cond_success='they win a bet', stop_cond_failure='they lose a bet',
+            stop_success_label='Stop once they win a bet',
+            stop_failure_label='Stop once they lose a bet',
+            start_none='The player has not placed any bets yet.',
+            start_success='The player has already won one bet.',
+            start_failure='The player has already lost one bet.',
+            describe_tail='determines when a player stops placing more bets',
+            max_verb='place',
         )
     return w
 
@@ -478,15 +480,17 @@ def box_context(player: Player, start: str, strategy, show_strategy: bool) -> di
     """Everything the binomial-branch box needs, for a given starting point and (optional) strategy."""
     w = frame_words(player.frame)
     p, q = player.prob_success, 1.0 - player.prob_success
-    endowment = start != 'none'
     start_sentence = {'none': w['start_none'], 'success': w['start_success'],
                       'failure': w['start_failure']}[start]
-    more = 'more ' if endowment else ''
-    max_sentence = f"In total you will {w['have_verb']} at most {C.MAX_TRIALS} {more}{w['trials']}."
+    # MAX_TRIALS is always the number of ADDITIONAL trials from now on; the starting endowment (if any)
+    # does not count towards it. "more" makes that explicit regardless of starting point.
+    max_sentence = (f"Starting from now, the {w['agent']} will {w['max_verb']} "
+                    f"at most {C.MAX_TRIALS} more {w['trials']}.")
     strategy_sentence = ''
     if show_strategy and strategy:
-        stop_phrase = w['stop_success_you'] if strategy == 'stop_success' else w['stop_failure_you']
-        strategy_sentence = f"You follow the strategy to {stop_phrase}."
+        stop_cond = w['stop_cond_success'] if strategy == 'stop_success' else w['stop_cond_failure']
+        strategy_sentence = (f"Starting now, the {w['agent']} will follow the strategy to "
+                             f"{w['stop_action']} as soon as {stop_cond}.")
     verbal = (f"This means that {w['each_trial']}, there is a {_pct(p)}% chance {w['they_success']} "
               f"and a {_pct(q)}% chance {w['they_failure']}.")
     return dict(
