@@ -101,11 +101,10 @@ A participant sees the long intro block once, then the 6 belief rounds, then the
 ┌─ Round 1 (first pass through the app) ─────────────────────────────┐
 │  Welcome            consent, Prolific ID, AI-use warning           │
 │    └─(if "Leave")→  LeavePage   dead end: withheld consent         │
-│  BotScreening       reCAPTCHA                                      │
-│  Attn_Lines         optical-illusion check                         │
-│  Attn_Cafewall      optical-illusion check                         │
-│  Attn_Can           colour check (needs vision)                    │
-│  Attn_Words         type complicated words (keystroke-logged)      │
+│  BotScreening       reCAPTCHA (must pass to continue)             │
+│  Attn_Lines         blue-line illusion  ─┐ MANDATORY: a wrong      │
+│  Attn_Cafewall      slanted-line illusion┘ answer screens out      │
+│    └─(if either wrong)→ ScreenedOut   dead end: failed screening   │
 │  Instructions       explains task, box, sliders, (bonus if any)    │
 │  Round  ◄── round 1 belief elicitation                             │
 ├─ Rounds 2–5 ───────────────────────────────────────────────────────┤
@@ -113,6 +112,8 @@ A participant sees the long intro block once, then the 6 belief rounds, then the
 ├─ Round 6 ──────────────────────────────────────────────────────────┤
 │  Round  ◄── round 6 belief elicitation                             │
 │  StrategyPreference strategy choice + play/not + two "Why?" boxes  │
+│  Attn_Can           colour check (needs vision)  ─┐ RECORD-ONLY:   │
+│  Attn_Words         type complicated words        ┘ never filters  │
 │  Numeracy           3 Berlin-numeracy items                        │
 │  Demographics       gender, age, self-rated stats skill            │
 │  Feedback           optional open feedback                         │
@@ -122,6 +123,20 @@ A participant sees the long intro block once, then the 6 belief rounds, then the
 ```
 Pages gate on `round_number` via `is_displayed`: the intro block shows only in round 1, the wrap-up block
 only in round 6; `Round` shows every round.
+
+**Attention-check design.** Two tiers:
+
+- **Mandatory, at the start (gate continuation).** The reCAPTCHA (`BotScreening`) and the two optical-illusion
+  checks (`Attn_Lines` = blue line, `Attn_Cafewall` = slanted/café-wall line). A wrong answer on either
+  illusion check calls `_screen_out(player, …)`, which sets `player.screened_out` and the participant-level
+  flag `participant.screened_out`. Every downstream page is gated on `not participant.screened_out`, so the
+  participant is routed straight to the terminal **`ScreenedOut`** page (which shows the Prolific
+  `prolific_screenout_code` return link) and sees nothing further. `screenout_reason` records which check
+  failed. The reCAPTCHA already blocks-and-retries (you cannot proceed without passing it).
+- **Record-only, at the end (never filter).** The colour check (`Attn_Can` = Coca-Cola can) and the
+  complicated-words typing check (`Attn_Words`) now run in round 6, after `StrategyPreference` and before
+  `Numeracy`. Their answers are stored (`attn_can_ok`, `words`, `words_log`, …) so you can filter on them
+  later if you choose, but getting them wrong does **not** remove the participant.
 
 ---
 
@@ -185,9 +200,11 @@ for looking something up elsewhere. The JS fills hidden inputs that submit as or
 ### Other AI / attention checks
 | Name | File · location | Role |
 |---|---|---|
-| reCAPTCHA (`recaptcha_verified`, `_verify_recaptcha_token`) | `stopping/__init__.py` · `stopping/BotScreening.html` | bot screening |
-| `attn_lines_ok` / `attn_cafewall_ok` / `attn_can_ok` / `checks_passed` | `stopping/__init__.py` | optical-illusion + colour checks (AI typically fails these) |
-| `words`, `words_log` | `stopping/__init__.py` · `stopping/Attn_Words.html` | type-the-complicated-words check (keystroke-streamed) |
+| reCAPTCHA (`recaptcha_verified`, `_verify_recaptcha_token`) | `stopping/__init__.py` · `stopping/BotScreening.html` | bot screening — must pass to continue |
+| `attn_lines_ok` / `attn_cafewall_ok` / `checks_passed` | `stopping/__init__.py` | **mandatory** optical-illusion checks at the start; a wrong answer screens the participant out |
+| `screened_out` / `screenout_reason` | `stopping/__init__.py` · `_screen_out()` · `stopping/ScreenedOut.html` | flag + reason set when an illusion check fails; gates every downstream page |
+| `attn_can_ok`, `can` | `stopping/__init__.py` · `stopping/Attn_Can.html` | **record-only** colour check in round 6 (never filters) |
+| `words`, `words_log` | `stopping/__init__.py` · `stopping/Attn_Words.html` | **record-only** type-the-complicated-words check in round 6 (keystroke-streamed) |
 | `browser_first` | `stopping/__init__.py:291` · `_static/js/device_detection.js` | device/browser fingerprint captured on the Welcome page |
 
 ### What lands in the exported data

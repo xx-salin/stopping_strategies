@@ -1,0 +1,23 @@
+{% extends "global/Base.html" %}
+{% load otree static %}
+
+{% block title %}Thank you for your interest{% endblock title %}
+
+{% block content %}
+<div class="container bg-light border" style="padding: 24px 30px;">
+    <p>
+        Unfortunately, based on your answers to the initial screening questions, you do not qualify to
+        continue with this study. Thank you for your time and interest.
+    </p>
+
+    {% if screenout_url %}
+        <p>Please click the link below to return to Prolific:</p>
+        <a href="{{ screenout_url }}">{{ screenout_url }}</a>
+        <br><br>
+    {% else %}
+        <p>Please return your submission on Prolific.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block next_button %}{% endblock %}

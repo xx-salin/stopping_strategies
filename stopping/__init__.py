@@ -313,6 +313,8 @@ class Player(BasePlayer):
     attn_cafewall_ok = models.IntegerField(initial=0)
     attn_can_ok = models.IntegerField(initial=0)
     checks_passed = models.IntegerField(initial=0)       # 1 if the two illusion checks are both correct
+    screened_out = models.BooleanField(initial=False)    # True if a mandatory opening check was failed
+    screenout_reason = models.StringField(initial='')    # which opening check caused the screen-out
 
     # ---- between-subject treatment (copied into every round for clean export) ----
     frame = models.StringField()           # family / betting
@@ -442,6 +444,8 @@ def creating_session(subsession: Subsession):
             treatment['freq_asked'] = random.choice(['success', 'failure'])
             player.participant.vars['treatment'] = treatment
             player.participant.vars['round_plan'] = _random_round_plan()
+            # Initialise so downstream is_displayed gates can read it before any check sets it.
+            player.participant.screened_out = False
 
     # every round: copy the treatment + this round's within-subject assignment onto the player row
     for player in subsession.get_players():
@@ -556,6 +560,15 @@ def _true_freq_for_asked(player: Player, tv: dict) -> float:
 # ============================================================================================================
 # ------------------------------------------------- PAGES ----------------------------------------------------
 # ============================================================================================================
+def _screen_out(player: Player, reason: str):
+    """Fail a mandatory opening check: record it on the player and set the participant-level flag.
+    Every downstream page is gated on ``not player.participant.screened_out``, so the participant
+    is routed straight to the ScreenedOut page and out of the rest of the study."""
+    player.screened_out = True
+    player.screenout_reason = reason
+    player.participant.screened_out = True
+
+
 class Welcome(Page):
     template_name = 'stopping/Welcome.html'
     form_model = 'player'
@@ -657,6 +670,9 @@ class Attn_Lines(Page):
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
         player.attn_lines_ok = 1 if player.lines == 1 else 0
+        # Mandatory opening check: a wrong answer screens the participant out of the study.
+        if player.attn_lines_ok == 0:
+            _screen_out(player, 'lines')
 
 
 class Attn_Cafewall(Page):
@@ -666,7 +682,7 @@ class Attn_Cafewall(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == 1
+        return player.round_number == 1 and not player.participant.screened_out
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -676,16 +692,20 @@ class Attn_Cafewall(Page):
     def before_next_page(player: Player, timeout_happened):
         player.attn_cafewall_ok = 1 if player.cafewall == 2 else 0
         player.checks_passed = 1 if (player.attn_lines_ok == 1 and player.attn_cafewall_ok == 1) else 0
+        # Mandatory opening check: a wrong answer screens the participant out of the study.
+        if player.attn_cafewall_ok == 0:
+            _screen_out(player, 'cafewall')
 
 
 class Attn_Can(Page):
+    """Record-only colour check, moved to after the strategy choice that follows the last round."""
     template_name = 'stopping/Attn_Can.html'
     form_model = 'player'
     form_fields = ['can']
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == 1
+        return player.round_number == C.NUM_ROUNDS and not player.participant.screened_out
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -705,7 +725,7 @@ class Attn_Words(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == 1
+        return player.round_number == C.NUM_ROUNDS and not player.participant.screened_out
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -728,12 +748,29 @@ class Attn_Words(Page):
             player.words_corrections += 1
 
 
+class ScreenedOut(Page):
+    """Terminal page for participants who failed a mandatory opening check (blue-line / slanted-line).
+    Shown once, right after the opening checks; every other page is gated off for these participants."""
+    template_name = 'stopping/ScreenedOut.html'
+
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == 1 and bool(player.participant.screened_out)
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        code = str(player.session.config.get('prolific_screenout_code', '') or '').strip()
+        return {
+            'screenout_url': f'https://app.prolific.com/submissions/complete?cc={code}' if code else '',
+        }
+
+
 class Instructions(Page):
     template_name = 'stopping/Instructions.html'
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == 1
+        return player.round_number == 1 and not player.participant.screened_out
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -754,6 +791,10 @@ class Round(Page):
     form_model = 'player'
     form_fields = ['belief_successes', 'belief_failures', 'belief_freq',
                    'round_focus_events', 'round_blur_count', 'round_time_ms']
+
+    @staticmethod
+    def is_displayed(player: Player):
+        return not player.participant.screened_out
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -825,7 +866,7 @@ class StrategyPreference(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == C.NUM_ROUNDS
+        return player.round_number == C.NUM_ROUNDS and not player.participant.screened_out
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -866,7 +907,7 @@ class Numeracy(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == C.NUM_ROUNDS
+        return player.round_number == C.NUM_ROUNDS and not player.participant.screened_out
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -891,7 +932,7 @@ class Demographics(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == C.NUM_ROUNDS
+        return player.round_number == C.NUM_ROUNDS and not player.participant.screened_out
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -905,7 +946,7 @@ class Feedback(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == C.NUM_ROUNDS
+        return player.round_number == C.NUM_ROUNDS and not player.participant.screened_out
 
 
 class Results(Page):
@@ -913,7 +954,7 @@ class Results(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == C.NUM_ROUNDS
+        return player.round_number == C.NUM_ROUNDS and not player.participant.screened_out
 
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
@@ -930,7 +971,7 @@ class LinkToProlific(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number == C.NUM_ROUNDS
+        return player.round_number == C.NUM_ROUNDS and not player.participant.screened_out
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -947,12 +988,15 @@ page_sequence = [
     # ---- round 1 only: welcome, screening, instructions ----
     Welcome, LeavePage,
     BotScreening,
-    Attn_Lines, Attn_Cafewall, Attn_Can, Attn_Words,
+    # mandatory opening checks: a wrong answer screens the participant out (-> ScreenedOut)
+    Attn_Lines, Attn_Cafewall,
+    ScreenedOut,
     Instructions,
     # ---- every round: the belief elicitation ----
     Round,
-    # ---- round 6 only: preference, numeracy, demographics, payment ----
+    # ---- round 6 only: preference, late record-only checks, numeracy, demographics, payment ----
     StrategyPreference,
+    Attn_Can, Attn_Words,
     Numeracy,
     Demographics,
     Feedback,

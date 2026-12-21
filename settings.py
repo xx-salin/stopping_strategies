@@ -32,6 +32,10 @@ SESSION_CONFIGS = [
         'testing': True,          # True shows "Skip for testing" buttons; set to False for the real study
         # Prolific completion code for the link on the last page (replace with the real study's code).
         'prolific_completion_code': 'XXXXXXXX',
+        # Prolific "screen out" code, shown to participants who fail a mandatory opening check
+        # (blue-line / slanted-line). Set this to the study's screen-out code in Prolific; leave it
+        # blank to show the screen-out message with no return link.
+        'prolific_screenout_code': 'XXXXXXXX',
         # Bonus (in points == real-world currency, see below) paid for a correct incentivised belief.
         'belief_bonus': 1.00,
     },
@@ -57,6 +61,7 @@ PARTICIPANT_FIELDS = [
     'treatment',        # dict with the between-subject cell + per-player question order (set in round 1)
     'round_plan',       # list of (start_point, strategy) for rounds 1..6
     'keylog_timing',    # compact keystroke-timing state per field (for the "Why" questions)
+    'screened_out',     # True once a mandatory opening check is failed; gates every downstream page
 ]
 SESSION_FIELDS = []
 
