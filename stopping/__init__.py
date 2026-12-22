@@ -65,8 +65,12 @@ class C(BaseConstants):
     MAX_TRIALS = 10                 # at most 10 (additional) children / bets, regardless of starting point
 
     # ---- sliders ----
-    # The count sliders run 0.0..SLIDER_MAX_COUNT with one decimal; the frequency slider 0..100 (whole %).
+    # The count sliders run with one decimal; the frequency slider 0..100 (whole %).
+    # No endowment: 0.0..SLIDER_MAX_COUNT. With a starting endowment (the agent already has one
+    # girl/boy), the count slider for THAT outcome is floored at 1.0 and reaches SLIDER_MAX_COUNT_ENDOWED
+    # (1 endowment + up to 10 fresh); the other count slider still runs 0.0..SLIDER_MAX_COUNT.
     SLIDER_MAX_COUNT = 10.0
+    SLIDER_MAX_COUNT_ENDOWED = 11.0
 
     # ---- incentivization tolerances ----
     TOL_COUNT = 0.3        # +/- 0.3 for count beliefs (number of successes / failures)
@@ -336,8 +340,10 @@ class Player(BasePlayer):
     strategy_index = models.IntegerField()  # 1..2: which strategy within the block
 
     # ---- belief answers, this round (blank until the slider is clicked) ----
-    belief_successes = models.FloatField(blank=True, min=0, max=C.SLIDER_MAX_COUNT)   # 1.1
-    belief_failures = models.FloatField(blank=True, min=0, max=C.SLIDER_MAX_COUNT)    # 1.2
+    # min/max here are the union across rounds (0..11); the per-round floor (1 with a matching
+    # endowment) and ceiling (10 without) are set on the slider and re-checked in Round.error_message.
+    belief_successes = models.FloatField(blank=True, min=0, max=C.SLIDER_MAX_COUNT_ENDOWED)   # 1.1
+    belief_failures = models.FloatField(blank=True, min=0, max=C.SLIDER_MAX_COUNT_ENDOWED)    # 1.2
     belief_freq = models.IntegerField(blank=True, min=0, max=100)                     # 2a or 2b (percent)
     # correct answers for this round (stored for analysis)
     true_successes = models.FloatField(blank=True)
@@ -507,6 +513,14 @@ def _count_note():
             if True else '')
 
 
+def _count_bounds(player: Player, key: str):
+    """(min, max) for a count slider. The slider for the outcome the agent already has (the starting
+    endowment) is floored at 1.0 and reaches 11.0; every other count slider runs 0.0..10.0."""
+    sg, sb = START_ENDOWMENT[player.start_point]
+    endow = sg if key == 'belief_successes' else sb      # 1 if this count matches the round's endowment
+    return float(endow), C.SLIDER_MAX_COUNT + endow
+
+
 def question_list(player: Player) -> list:
     """The three belief questions, in this participant's fixed order, as dicts the template loops over."""
     w = frame_words(player.frame)
@@ -514,6 +528,7 @@ def question_list(player: Player) -> list:
     agent = w['agent']
 
     def count_q(key, nouns, noun_single):
+        cmin, cmax = _count_bounds(player, key)
         prompt = (f"How many {nouns} will an average {agent} end up with? Put differently, what is the "
                   f"average number of {nouns} per {agent} across all {agents} in this population?")
         if player.nudge:
@@ -524,10 +539,10 @@ def question_list(player: Player) -> list:
         else:
             example = "e.g., 1.5"
         return dict(key=key, kind='count', prompt=prompt,
-                    note=f"Responses can be any number between 0.0 and {C.SLIDER_MAX_COUNT:.1f}.",
-                    example=example, min=0, max=C.SLIDER_MAX_COUNT, step=0.1, decimals=1, suffix='',
-                    left_label='0.0', right_label=f'{C.SLIDER_MAX_COUNT:.1f}',
-                    start_value=f'{C.SLIDER_MAX_COUNT / 2:.1f}')
+                    note=f"Responses can be any number between {cmin:.1f} and {cmax:.1f}.",
+                    example=example, min=cmin, max=cmax, step=0.1, decimals=1, suffix='',
+                    left_label=f'{cmin:.1f}', right_label=f'{cmax:.1f}',
+                    start_value=f'{(cmin + cmax) / 2:.1f}')
 
     def freq_q():
         which = w['successes'] if player.freq_asked == 'success' else w['failures']
@@ -821,9 +836,16 @@ class Round(Page):
     @staticmethod
     def error_message(player: Player, values):
         errors = {}
-        for key in ('belief_successes', 'belief_failures', 'belief_freq'):
-            if values.get(key) is None:
+        for key in ('belief_successes', 'belief_failures'):
+            v = values.get(key)
+            if v is None:
                 errors[key] = 'Please click the slider to give an answer.'
+            else:
+                cmin, cmax = _count_bounds(player, key)
+                if v < cmin or v > cmax:
+                    errors[key] = f'Please give a number between {cmin:.1f} and {cmax:.1f}.'
+        if values.get('belief_freq') is None:
+            errors['belief_freq'] = 'Please click the slider to give an answer.'
         return errors or None
 
     @staticmethod
