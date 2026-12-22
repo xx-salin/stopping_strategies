@@ -18,26 +18,22 @@
 
 <p>
     There is a <strong>{{ p_pct }}%</strong> chance of a {{ w.success }} and a <strong>{{ q_pct }}%</strong>
-    chance of a {{ w.failure }} {{ w.each_trial }}. Starting now, the {{ w.agent }} keeps going according to
-    the strategy, for <strong>at most {{ max_trials }} more</strong> {{ w.trials }}.
+    chance of a {{ w.failure }} {{ w.each_trial }}. Starting from now, the {{ w.agent }} keeps
+    {{ w.keep_phrase }} according to the strategy, up to <strong>at most {{ max_trials }} additional</strong>
+    {{ w.trials }}.
 </p>
 
-<h4>Your task each round</h4>
+<h4>Your task</h4>
 <p>
     Imagine a large population of {{ w.population }} who all follow the strategy shown. You will be asked to
     estimate:
 </p>
 <ul>
     <li>the average <strong>number of {{ w.successes }}</strong> and the average
-        <strong>number of {{ w.failures }}</strong> per {{ w.agent }} (each on a slider from
-        0.0 to {{ slider_max }}), and</li>
+        <strong>number of {{ w.failures }}</strong> per {{ w.agent }}, and</li>
     <li>the average <strong>frequency</strong> (percentage) of {{ w.successes }} or {{ w.failures }} per
-        {{ w.agent }} (on a slider from 0% to 100%).</li>
+        {{ w.agent }}.</li>
 </ul>
-<p>
-    Each slider starts <em>empty</em>: click on it to place the marker and set your answer. The number you
-    choose is shown below the slider. You can adjust it as often as you like before continuing.
-</p>
 
 {% if incentivized %}
 <div class="alert alert-info" role="alert">

@@ -116,6 +116,7 @@ def frame_words(frame: str) -> dict:
             start_failure='The couple already has one boy.',
             describe_tail='determines when a couple stops having more children',
             max_verb='have',
+            keep_phrase='having children',
         )
     else:  # betting
         w = dict(
@@ -134,6 +135,7 @@ def frame_words(frame: str) -> dict:
             start_failure='The player has already lost one bet.',
             describe_tail='determines when a player stops placing more bets',
             max_verb='place',
+            keep_phrase='placing bets',
         )
     return w
 
@@ -521,6 +523,11 @@ def _count_bounds(player: Player, key: str):
     return float(endow), C.SLIDER_MAX_COUNT + endow
 
 
+# Small note shown directly under each slider. The numeric range is conveyed by the slider's end
+# labels (left_label / right_label), not stated in words.
+SLIDER_CLICK_NOTE = "Click on the slider to place the marker and select your estimate."
+
+
 def question_list(player: Player) -> list:
     """The three belief questions, in this participant's fixed order, as dicts the template loops over."""
     w = frame_words(player.frame)
@@ -539,7 +546,7 @@ def question_list(player: Player) -> list:
         else:
             example = "e.g., 1.5"
         return dict(key=key, kind='count', prompt=prompt,
-                    note=f"Responses can be any number between {cmin:.1f} and {cmax:.1f}.",
+                    note=SLIDER_CLICK_NOTE,
                     example=example, min=cmin, max=cmax, step=0.1, decimals=1, suffix='',
                     left_label=f'{cmin:.1f}', right_label=f'{cmax:.1f}',
                     start_value=f'{(cmin + cmax) / 2:.1f}')
@@ -559,7 +566,7 @@ def question_list(player: Player) -> list:
         else:
             example = "e.g., 50%"
         return dict(key=key, kind='freq', prompt=prompt,
-                    note="Responses can be any frequency between 0% and 100%.",
+                    note=SLIDER_CLICK_NOTE,
                     example=example, min=0, max=100, step=1, decimals=0, suffix='%',
                     left_label='0%', right_label='100%', start_value='50')
 
@@ -799,7 +806,6 @@ class Instructions(Page):
             testing=player.session.config['testing'],
             incentivized=player.incentivized,
             max_trials=C.MAX_TRIALS,
-            slider_max=f'{C.SLIDER_MAX_COUNT:.1f}',
             # a neutral example box (no starting endowment, success-stopping) to orient the participant
             box=box_context(player, 'none', 'stop_success', show_strategy=True),
         )

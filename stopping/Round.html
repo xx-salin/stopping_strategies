@@ -20,7 +20,6 @@
 {% for q in questions %}
 <div class="belief-q" id="q-{{ q.key }}">
     <div class="prompt">{{ q.prompt }}</div>
-    <div class="note">{{ q.note }}</div>
 
     <div class="slider-wrap" data-slider data-field="{{ q.key }}"
          data-decimals="{{ q.decimals }}" data-suffix="{{ q.suffix }}">
@@ -34,6 +33,7 @@
         <div class="slider-ends"><span>{{ q.left_label }}</span><span>{{ q.right_label }}</span></div>
         <input type="hidden" name="{{ q.key }}" value="">
     </div>
+    <div class="note">{{ q.note }}</div>
 
     <div class="example">{{ q.example }}</div>
 </div>
