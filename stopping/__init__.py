@@ -24,7 +24,7 @@ the final distribution across a large population that all follow the strategy:
 asked because 2b = 100% - 2a.)
 
 Between-subject (40 cells = 2 x 5 x 2 x 2):
-    framing          : family (family planning) | betting (win/lose $1 bet)
+    framing          : family (family planning) | betting (win/lose £1 bet)
     probabilities p/q: 50/50 | 70/30 | 30/70 | 90/10 | 10/90   (p = prob of success)
     incentivization  : incentivized (one random belief from one random round paid) | none
     nudge            : nudge (detailed worked example shown) | no_nudge (brief "e.g." only)

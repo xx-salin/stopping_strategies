@@ -38,7 +38,7 @@ Assigned round-robin in `creating_session` so a block of 40 participants fills e
 
 | Dimension | Values | Field(s) |
 |---|---|---|
-| **Framing** | `family` (family planning) · `betting` (win/lose $1 bet) | `frame` |
+| **Framing** | `family` (family planning) · `betting` (win/lose £1 bet) | `frame` |
 | **Probabilities** p/q (p = success) | `50_50 70_30 30_70 90_10 10_90` | `prob_label`, `prob_success` |
 | **Incentivization** | incentivized · nothing | `incentivized` |
 | **Nudge** | detailed worked example · brief "e.g." only | `nudge` |
@@ -176,7 +176,7 @@ This was cross-checked against the spreadsheet's cached values (e.g. stop-at-suc
 E[successes] = 0.97175, E[failures] = 2.26742, success-frequency = 51.380 %).
 
 **Incentive** (`_draw_incentive`, incentivized participants only): one random round × one random quantity
-(successes / failures / freq). Paid `belief_bonus` (default 1 point = $1) if the guess is within **±0.3** of a
+(successes / failures / freq). Paid `belief_bonus` (default £0.50) if the guess is within **±0.3** of a
 count or **±5 percentage points** of a frequency. Stored in `inc_round`, `inc_quantity`, `inc_true`,
 `inc_guess`, `inc_correct`, `inc_bonus`; `player.payoff` is set to the bonus.
 
@@ -281,7 +281,7 @@ Developed/run in the conda env `py312` (Python 3.12) with oTree 5.11.4 (see `req
 ### Configuration (`settings.py` → `SESSION_CONFIGS`)
 - `testing: True` shows the **"Skip for testing"** buttons — **set to `False` for the real study.**
 - `prolific_completion_code` — currently the placeholder `'XXXXXXXX'`.
-- `belief_bonus` — accuracy bonus (points == USD).
+- `belief_bonus` — accuracy bonus in GBP (currently £0.50; `REAL_WORLD_CURRENCY_CODE = 'GBP'`).
 - `num_demo_participants` — keep a multiple of **40** so cells stay balanced.
 - For the live reCAPTCHA, set `RECAPTCHA_SITE_KEY` / `RECAPTCHA_SECRET_KEY` in the environment (a public
   test key is the default so the widget renders in development).
