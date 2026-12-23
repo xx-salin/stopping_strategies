@@ -922,16 +922,16 @@ class StrategyPreference(Page):
 
     @staticmethod
     def error_message(player: Player, values):
-        errors = {}
-        if values.get('pref_strategy') is None:
-            errors['pref_strategy'] = 'Please choose one of the two strategies.'
-        if values.get('pref_play') is None:
-            errors['pref_play'] = 'Please choose one option.'
-        for key in ('pref_strategy_why', 'pref_play_why'):
-            text = (values.get(key) or '').strip()
-            if len(text) < C.WHY_MIN_CHARS:
-                errors[key] = f'Please give at least {C.WHY_MIN_CHARS} characters (you have {len(text)}).'
-        return errors or None
+        # Fallback only: the client-side guard normally blocks submission (so the entered responses are
+        # never lost to a re-render). Return ONE informative string rather than per-field errors, which
+        # would otherwise surface as the generic "Please fix the errors." with these hand-written inputs.
+        msgs = []
+        if values.get('pref_strategy') is None or values.get('pref_play') is None:
+            msgs.append('Please select an option for each question.')
+        if any(len((values.get(k) or '').strip()) < C.WHY_MIN_CHARS
+               for k in ('pref_strategy_why', 'pref_play_why')):
+            msgs.append(f'Make sure your responses are both at least {C.WHY_MIN_CHARS} characters long.')
+        return ' '.join(msgs) if msgs else None
 
 
 class Numeracy(Page):

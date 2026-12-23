@@ -41,6 +41,7 @@
         <textarea id="pref_strategy_why" name="pref_strategy_why" class="keylog form-control"
                   data-min="{{ why_min }}" rows="3" autocomplete="off"></textarea>
         <div class="charcount" data-for="pref_strategy_why">0 / {{ why_min }} characters</div>
+        <div class="note">Note: Please provide a response that is at least {{ why_min }} characters long.</div>
     </div>
 </div>
 
@@ -60,6 +61,7 @@
         <textarea id="pref_play_why" name="pref_play_why" class="keylog form-control"
                   data-min="{{ why_min }}" rows="3" autocomplete="off"></textarea>
         <div class="charcount" data-for="pref_play_why">0 / {{ why_min }} characters</div>
+        <div class="note">Note: Please provide a response that is at least {{ why_min }} characters long.</div>
     </div>
 </div>
 
@@ -77,6 +79,42 @@
 {% block scripts %}
 <script src="{% static 'js/keylog.js' %}"></script>
 <script src="{% static 'js/focus_tracker.js' %}"></script>
+
+<script>
+    // Client-side guard: block Next until both choices are made and both "Why?" answers reach the
+    // minimum length. This keeps the already-entered responses intact (no server round-trip that would
+    // re-render the raw inputs empty). The server still re-checks in error_message as a fallback.
+    (function () {
+        var MIN = {{ why_min }};
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('form');
+            if (!form) return;
+            var box = document.getElementById('pref-alert');
+            function chosen(name) { return !!document.querySelector('input[name="' + name + '"]:checked'); }
+            function area(id) { return document.getElementById(id); }
+            function tooShort(id) { return area(id).value.trim().length < MIN; }
+            form.addEventListener('submit', function (e) {
+                var msgs = [];
+                if (!chosen('pref_strategy') || !chosen('pref_play')) {
+                    msgs.push('Please select an option for each question.');
+                }
+                ['pref_strategy_why', 'pref_play_why'].forEach(function (id) {
+                    area(id).classList.toggle('field-error', tooShort(id));
+                });
+                if (tooShort('pref_strategy_why') || tooShort('pref_play_why')) {
+                    msgs.push('Make sure your responses are both at least ' + MIN + ' characters long.');
+                }
+                if (msgs.length) {
+                    e.preventDefault();
+                    box.textContent = msgs.join(' ');
+                    box.style.display = 'block';
+                    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        });
+    })();
+</script>
+
 {% if testing %}
 <script>
     function skipPage() {
