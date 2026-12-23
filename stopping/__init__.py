@@ -544,7 +544,7 @@ def question_list(player: Player) -> list:
                        f"average number of {w['successes']} is 1.0 (= (1+1)/2) and the average number of "
                        f"{w['failures']} is 1.5 (= (1+2)/2).")
         else:
-            example = "e.g., 1.5"
+            example = ""
         return dict(key=key, kind='count', prompt=prompt,
                     note=SLIDER_CLICK_NOTE,
                     example=example, min=cmin, max=cmax, step=0.1, decimals=1, suffix='',
@@ -564,7 +564,7 @@ def question_list(player: Player) -> list:
                        f"{w['successes']} is 35% (= (50%+20%)/2) and the average frequency of {w['failures']} "
                        f"is 65% (= (50%+80%)/2).")
         else:
-            example = "e.g., 50%"
+            example = ""
         return dict(key=key, kind='freq', prompt=prompt,
                     note=SLIDER_CLICK_NOTE,
                     example=example, min=0, max=100, step=1, decimals=0, suffix='%',
