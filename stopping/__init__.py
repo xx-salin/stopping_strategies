@@ -912,6 +912,8 @@ class StrategyPreference(Page):
             strategy2_label=w['stop_failure_label'],
             why_min=C.WHY_MIN_CHARS,
             testing=player.session.config['testing'],
+            # betting frame needs explicit stakes before a strategy choice makes sense
+            is_betting=(player.frame == 'betting'),
         )
 
     @staticmethod

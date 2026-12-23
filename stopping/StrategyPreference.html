@@ -17,6 +17,11 @@
     <li><strong>Strategy 2:</strong> {{ strategy2_label }}.</li>
 </ul>
 
+{% if is_betting %}
+<p><strong>Additional information:</strong> Each time you bet, you receive $1 if you win and you
+    need to pay $1 if you lose.</p>
+{% endif %}
+
 <div id="pref-alert" class="alert alert-danger" role="alert" style="display:none;"></div>
 
 <div class="belief-q">
