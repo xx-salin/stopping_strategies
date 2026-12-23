@@ -30,8 +30,8 @@ SESSION_CONFIGS = [
         'num_demo_participants': 40,
         'app_sequence': ['stopping'],
         'testing': True,          # True shows "Skip for testing" buttons; set to False for the real study
-        # Prolific completion code for the link on the last page (replace with the real study's code).
-        'prolific_completion_code': 'XXXXXXXX',
+        # Prolific completion code for the link on the last page.
+        'prolific_completion_code': 'C1BDRITM',
         # Bonus (in points == real-world currency, see below) paid for a correct incentivised belief.
         'belief_bonus': 0.50,
     },

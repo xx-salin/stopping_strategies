@@ -280,7 +280,7 @@ Developed/run in the conda env `py312` (Python 3.12) with oTree 5.11.4 (see `req
 
 ### Configuration (`settings.py` → `SESSION_CONFIGS`)
 - `testing: True` shows the **"Skip for testing"** buttons — **set to `False` for the real study.**
-- `prolific_completion_code` — currently the placeholder `'XXXXXXXX'`.
+- `prolific_completion_code` — the study's Prolific completion code (currently `'C1BDRITM'`).
 - `belief_bonus` — accuracy bonus in GBP (currently £0.50; `REAL_WORLD_CURRENCY_CODE = 'GBP'`).
 - `num_demo_participants` — keep a multiple of **40** so cells stay balanced.
 - For the live reCAPTCHA, set `RECAPTCHA_SITE_KEY` / `RECAPTCHA_SECRET_KEY` in the environment (a public
