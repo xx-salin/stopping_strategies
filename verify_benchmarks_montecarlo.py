@@ -14,7 +14,7 @@ experiment's actual stochastic process many times and comparing the empirical
 means to:
 
     (a) the code's analytic `true_values()`  -> column "code"
-    (b) the spreadsheet notes/Distribution_20261220.xlsx (if present) -> column "Excel"
+    (b) the spreadsheet notes/Distribution_20261223.xlsx (if present) -> column "Excel"
 
 The simulation is written straight from the narrative, NOT from the code's
 formulas: each couple keeps its starting endowment (none / +1 girl / +1 boy),
@@ -51,15 +51,15 @@ N_SWEEP  = 4_000_000     # couples per scenario in the all-combinations sweep (n
 SEED     = 20261223      # fixed so results are reproducible; change for a fresh draw
 # (If numpy is unavailable, both N's are automatically reduced so it still finishes quickly.)
 
-XLSX_RELPATH = os.path.join("notes", "Distribution_20261220.xlsx")
+XLSX_RELPATH = os.path.join("notes", "Distribution_20261223.xlsx")
 
-# sheet name -> (strategy, starting point).  p (prob of a girl/gain) is read from cell B2.
+# sheet name -> (strategy, starting point).  p (prob of a girl/win) is read from cell B2.
 EXCEL_SHEETS = {
-    "Stop Girl or Gain":               ("stop_success", "none"),
-    "Stop Girl or Gain, +1GG already": ("stop_success", "success"),
-    "Stop Girl or Gain, +1BL already": ("stop_success", "failure"),
+    "Stop Girl or Win":                ("stop_success", "none"),
+    "Stop Girl or Win, +1GW already":  ("stop_success", "success"),
+    "Stop Girl or Win, +1BL already":  ("stop_success", "failure"),
     "Stop Boy or Loss":                ("stop_failure", "none"),
-    "Stop Boy or Loss, +1GG already":  ("stop_failure", "success"),
+    "Stop Boy or Loss, +1GW already":  ("stop_failure", "success"),
     "Stop Boy or Loss, +1BL already":  ("stop_failure", "failure"),
 }
 # summary cells in each sheet: (expected girls, boys, family size, girl-freq, boy-freq)
@@ -246,7 +246,7 @@ def main():
     print(f"MONTE-CARLO BENCHMARK CHECK   (MAX_TRIALS={max_trials}, seed={SEED}, "
           f"N={n_detail:,} couples/scenario)")
     print(f"engine: {'numpy (vectorised)' if HAVE_NUMPY else 'pure python'}   "
-          f"Excel: {'notes/Distribution_20261220.xlsx' if excel else 'not loaded (optional)'}")
+          f"Excel: {XLSX_RELPATH if excel else 'not loaded (optional)'}")
     print("=" * 96)
 
     all_ok = True
