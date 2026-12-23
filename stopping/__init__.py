@@ -783,13 +783,6 @@ class ScreenedOut(Page):
     def is_displayed(player: Player):
         return player.round_number == 1 and bool(player.participant.screened_out)
 
-    @staticmethod
-    def vars_for_template(player: Player):
-        code = str(player.session.config.get('prolific_screenout_code', '') or '').strip()
-        return {
-            'screenout_url': f'https://app.prolific.com/submissions/complete?cc={code}' if code else '',
-        }
-
 
 class Instructions(Page):
     template_name = 'stopping/Instructions.html'

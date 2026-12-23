@@ -32,10 +32,6 @@ SESSION_CONFIGS = [
         'testing': True,          # True shows "Skip for testing" buttons; set to False for the real study
         # Prolific completion code for the link on the last page (replace with the real study's code).
         'prolific_completion_code': 'XXXXXXXX',
-        # Prolific "screen out" code, shown to participants who fail a mandatory opening check
-        # (blue-line / slanted-line). Set this to the study's screen-out code in Prolific; leave it
-        # blank to show the screen-out message with no return link.
-        'prolific_screenout_code': 'XXXXXXXX',
         # Bonus (in points == real-world currency, see below) paid for a correct incentivised belief.
         'belief_bonus': 1.00,
     },
