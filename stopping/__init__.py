@@ -109,14 +109,17 @@ def frame_words(frame: str) -> dict:
             they_success='they have a girl', they_failure='they have a boy',
             stop_action='stop having children',
             stop_cond_success='they have a girl', stop_cond_failure='they have a boy',
-            stop_success_label='Stop once they have a girl',
-            stop_failure_label='Stop once they have a boy',
+            stop_success_label='Stop once you have a girl',
+            stop_failure_label='Stop once you have a boy',
             start_none='The couple has no children yet.',
             start_success='The couple already has one girl.',
             start_failure='The couple already has one boy.',
             describe_tail='determines when a couple stops having more children',
             max_verb='have',
             keep_phrase='having children',
+            pref_play_question=('Comparing that strategy to the option of not having children, '
+                                'starting from now, which would you choose?'),
+            pref_play_yes='Have children', pref_play_no='Do not have children',
         )
     else:  # betting
         w = dict(
@@ -128,14 +131,17 @@ def frame_words(frame: str) -> dict:
             they_success='they win the bet', they_failure='they lose the bet',
             stop_action='stop placing bets',
             stop_cond_success='they win a bet', stop_cond_failure='they lose a bet',
-            stop_success_label='Stop once they win a bet',
-            stop_failure_label='Stop once they lose a bet',
+            stop_success_label='Stop once you win a bet',
+            stop_failure_label='Stop once you lose a bet',
             start_none='The player has not placed any bets yet.',
             start_success='The player has already won one bet.',
             start_failure='The player has already lost one bet.',
             describe_tail='determines when a player stops placing more bets',
             max_verb='place',
             keep_phrase='placing bets',
+            pref_play_question=('Comparing that strategy to the option of not placing bets, '
+                                'starting from now, which would you choose?'),
+            pref_play_yes='Place bets', pref_play_no='Do not place bets',
         )
     return w
 
@@ -372,8 +378,9 @@ class Player(BasePlayer):
         choices=[[1, 'Strategy 1'], [2, 'Strategy 2']], widget=widgets.RadioSelect())
     pref_strategy_why = models.LongStringField(blank=True, label='Why?')
     pref_play = models.IntegerField(
-        label="Comparing that strategy to the option of not playing at all, which would you choose?",
-        choices=[[1, 'Play'], [2, 'Do not play']], widget=widgets.RadioSelect())
+        label="Comparing that strategy to the option of not continuing, starting from now, "
+              "which would you choose?",
+        choices=[[1, 'Continue'], [2, 'Do not continue']], widget=widgets.RadioSelect())
     pref_play_why = models.LongStringField(blank=True, label='Why?')
     pref_focus_events = models.LongStringField(blank=True, initial='')
     keylog_timing_tuples = models.LongStringField(initial='')   # (field, count, min_gap_ms, total_ms, pastes)
@@ -904,6 +911,8 @@ class StrategyPreference(Page):
             box=box_context(player, player.pref_box_start, None, show_strategy=False),
             strategy1_label=w['stop_success_label'],
             strategy2_label=w['stop_failure_label'],
+            pref_play_question=w['pref_play_question'],
+            pref_play_yes=w['pref_play_yes'], pref_play_no=w['pref_play_no'],
             why_min=C.WHY_MIN_CHARS,
             testing=player.session.config['testing'],
             # betting frame needs explicit stakes before a strategy choice makes sense

@@ -47,13 +47,13 @@
 
 <div class="belief-q">
     <div class="prompt">
-        Comparing that strategy to the option of not playing at all, which would you choose?
+        {{ pref_play_question }}
     </div>
     <label class="d-block" style="margin-top:8px;">
-        <input type="radio" name="pref_play" value="1"> Play
+        <input type="radio" name="pref_play" value="1"> {{ pref_play_yes }}
     </label>
     <label class="d-block">
-        <input type="radio" name="pref_play" value="2"> Do not play
+        <input type="radio" name="pref_play" value="2"> {{ pref_play_no }}
     </label>
 
     <div style="margin-top:14px;">
