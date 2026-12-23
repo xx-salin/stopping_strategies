@@ -14,7 +14,7 @@
 </p>
 
 <div id="slider-alert" class="alert alert-danger" role="alert" style="display:none;">
-    Please click every slider to give an answer before continuing.
+    Please choose a value for each slider.
 </div>
 
 {% for q in questions %}
@@ -65,6 +65,12 @@
                 e.preventDefault();
                 document.getElementById('slider-alert').style.display = 'block';
                 window.Sliders.flagUntouched();
+                // oTree disables the Next button for 15s on every submit; re-enable it now so the
+                // participant can retry immediately after filling the missing slider(s). Sliders they
+                // already set keep their values (no server round-trip erases them).
+                setTimeout(function () {
+                    document.querySelectorAll('.otree-btn-next').forEach(function (b) { b.disabled = false; });
+                }, 0);
             }
         });
     });

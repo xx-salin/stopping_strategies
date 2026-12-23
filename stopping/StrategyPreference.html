@@ -93,9 +93,30 @@
             function chosen(name) { return !!document.querySelector('input[name="' + name + '"]:checked'); }
             function area(id) { return document.getElementById(id); }
             function tooShort(id) { return area(id).value.trim().length < MIN; }
+            function flagChoice(name, bad) {
+                document.querySelectorAll('input[name="' + name + '"]').forEach(function (inp) {
+                    inp.closest('label').classList.toggle('choice-error', bad);
+                });
+            }
+
+            // Clear a field's red highlight as soon as the participant fixes it.
+            ['pref_strategy', 'pref_play'].forEach(function (name) {
+                document.querySelectorAll('input[name="' + name + '"]').forEach(function (inp) {
+                    inp.addEventListener('change', function () { flagChoice(name, false); });
+                });
+            });
+            ['pref_strategy_why', 'pref_play_why'].forEach(function (id) {
+                area(id).addEventListener('input', function () {
+                    if (!tooShort(id)) area(id).classList.remove('field-error');
+                });
+            });
+
             form.addEventListener('submit', function (e) {
                 var msgs = [];
-                if (!chosen('pref_strategy') || !chosen('pref_play')) {
+                var noStrategy = !chosen('pref_strategy'), noPlay = !chosen('pref_play');
+                flagChoice('pref_strategy', noStrategy);
+                flagChoice('pref_play', noPlay);
+                if (noStrategy || noPlay) {
                     msgs.push('Please select an option for each question.');
                 }
                 ['pref_strategy_why', 'pref_play_why'].forEach(function (id) {
@@ -109,6 +130,11 @@
                     box.textContent = msgs.join(' ');
                     box.style.display = 'block';
                     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    // oTree disables the Next button for 15s on every submit; re-enable it now so the
+                    // participant can retry immediately (their entered responses are kept either way).
+                    setTimeout(function () {
+                        document.querySelectorAll('.otree-btn-next').forEach(function (b) { b.disabled = false; });
+                    }, 0);
                 }
             });
         });
