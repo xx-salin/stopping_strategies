@@ -492,7 +492,7 @@ def box_context(player: Player, start: str, strategy, show_strategy: bool) -> di
                       'failure': w['start_failure']}[start]
     # MAX_TRIALS is always the number of ADDITIONAL trials from now on; the starting endowment (if any)
     # does not count towards it. "more" makes that explicit regardless of starting point.
-    max_sentence = (f"Starting from now, the {w['agent']} will {w['max_verb']} "
+    max_sentence = (f"Starting now, the {w['agent']} will {w['max_verb']} "
                     f"at most {C.MAX_TRIALS} more {w['trials']}.")
     strategy_sentence = ''
     if show_strategy and strategy:
@@ -798,6 +798,7 @@ class Instructions(Page):
             w=w, p_pct=_pct(player.prob_success), q_pct=_pct(1 - player.prob_success),
             testing=player.session.config['testing'],
             incentivized=player.incentivized,
+            bonus_amount=f"£{player.session.config['belief_bonus']:.2f}",
             max_trials=C.MAX_TRIALS,
             # a neutral example box (no starting endowment, success-stopping) to orient the participant
             box=box_context(player, 'none', 'stop_success', show_strategy=True),

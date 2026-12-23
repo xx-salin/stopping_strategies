@@ -16,13 +16,6 @@
 
 {% include "stopping/partials/tree_box.html" %}
 
-<p>
-    There is a <strong>{{ p_pct }}%</strong> chance of a {{ w.success }} and a <strong>{{ q_pct }}%</strong>
-    chance of a {{ w.failure }} {{ w.each_trial }}. Starting from now, the {{ w.agent }} keeps
-    {{ w.keep_phrase }} according to the strategy, up to <strong>at most {{ max_trials }} additional</strong>
-    {{ w.trials }}.
-</p>
-
 <h4>Your task</h4>
 <p>
     Imagine a large population of {{ w.population }} who all follow the strategy shown. You will be asked to
@@ -38,7 +31,7 @@
 {% if incentivized %}
 <div class="alert alert-info" role="alert">
     <strong>Bonus.</strong> At the end of the study, we will pick one of your answers from one of the
-    {{ C.NUM_ROUNDS }} rounds at random. You will earn an extra bonus if that answer is close to the correct
+    {{ C.NUM_ROUNDS }} rounds at random. You will earn an extra bonus of {{ bonus_amount }} if that answer is close to the correct
     value, within &plusmn;0.3 for a number of {{ w.trials }}, or within &plusmn;5 percentage points for a
     frequency. So it is in your interest to answer each question as accurately as you can.
 </div>

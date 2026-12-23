@@ -33,7 +33,7 @@ SESSION_CONFIGS = [
         # Prolific completion code for the link on the last page (replace with the real study's code).
         'prolific_completion_code': 'XXXXXXXX',
         # Bonus (in points == real-world currency, see below) paid for a correct incentivised belief.
-        'belief_bonus': 1.00,
+        'belief_bonus': 0.50,
     },
 ]
 
