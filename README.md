@@ -10,6 +10,29 @@ Everything is in the single app `stopping/` (oTree "no-models.py" format: models
 
 ## Design
 
+> **Note for the experimenter (treatment variations at a glance).**
+>
+> - **Between-subject: `2 × 5 × 2 × 2 = 40` cells** (framing × probabilities × incentivization × detailed
+>   example). Assigned deterministically by participant number — see the allocation table below.
+> - **Within-subject: `3 × 2 = 6` rounds** (starting point × strategy), order randomized per participant:
+>   **the 3 starting-point blocks in random order, and within each block the 2 strategies in random order**
+> - **Task order: one of `2 × 2 × 2 = 8` variants** assigned per participant and **fixed across their 6
+>   rounds** (counts-block vs frequency first × #successes vs #failures first within the counts block ×
+>   frequency asks successes vs failures). This is *not* multiplied into the round count, it is a separate
+>   per-participant draw.
+> - The **Instructions** page always illustrates the stop-at-success strategy (stop-girl / stop-win) with
+>   **no** children/bets at the outset, shown in the #successes → #failures → frequency order.
+>
+> Example of one participant's randomized round order (betting frame), grouped by starting-point block
+> (the 2 strategies inside each block are themselves in random order):
+>
+> ```
+> no bet,    stop-win   |  no bet,    stop-loss
+> won 1 bet, stop-win   |  won 1 bet, stop-loss
+> lost 1 bet, stop-win  |  lost 1 bet, stop-loss
+> ```
+> task order (one of 8), e.g.: frequency → #losses → #wins
+
 ### Between-subject: 40 cells = 2 × 5 × 2 × 2
 Assigned round-robin in `creating_session` so a block of 40 participants fills every cell once.
 
